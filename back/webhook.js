@@ -1,56 +1,62 @@
 import express from "express";
-import axios, { HttpStatusCode } from "axios";
-import mongoose from "mongoose";
-import { Server } from "socket.io";
-import http from "http";
-import dotenv from "dotenv";
-import cors from "cors";
+import mongoose, { mongo } from "mongoose";
 
-dotenv.config();
 const app = express();
-const server = http.createServer(app);
+
+
 app.use(express.json());
-app.use(cors({ origin: '*' }));
 
-await mongoose.connect("mongodb://localhost:27017/API");
 
-const webhookSchema = new mongoose.Schema({
-    event:String,
+await mongoose.connect("mongodb://localhost:27017/WebhookDemo");
+const webhookLogSchema = new mongoose.Schema({
+    payload: mongoose.Schema.Types.Mixed,
     receivedAt: { type: Date, default: Date.now },
+});
 
-})
-
-const Webhook = mongoose.model("Webhook", webhookSchema);
-const sockectserver = new Server(server, {
-    cors: { origin: '*' }
-})
-
-sockectserver.on("connection",(socket)=>{
-    console.log("new client connected:", socket.id);
-
-    socket.on("disconnect",()=>{
-        console.log("client disconnected:", socket.id);
+const Webhook = mongoose.model("WebhookLog", webhookLogSchema);
+app.post("/webhokkrecivedpath",async (req,res)=>{
+    const n = new Webhook({
+        payload:req.body,
     });
+   await  n.save();
+    console.log("Webhook received:", req.body);
+    res.status(200).json({message:"Webhook received successfully"});
 });
+app.get("/sending-payload-to-webhook", async (req, res) => {
+  try {
+    const webhookUrl = "http://localhost:9000/webhokkrecivedpath";
+    const data = {
+      paymentId: "12345",
+      status: "completed",
+      amount: 100.0,
+    };
 
-app.post("/web",async(req,res)=>{
-    const  newdata= new Webhook({
-        event:req.body.event,
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
     });
-    await newdata.save();
 
-    sockectserver.emit("new_webhook",newdata);
+    const d = await response.json();
 
-    res.status(200).json({message:"webhook received",data:newdata});
+    const total = await mongoose.connection.db
+      .collection("webhooklogs")
+      .countDocuments();
+
+    console.log("Response from webhook:", d);
+    console.log("Total webhook logs in DB:", total);
+
+    res.status(200).json({
+      message: `Payload sent. Payload count is ${total}`,
+      response: d,
+    });
+  } catch (error) {
+    console.error("Error", error);
+    res.status(500).json({ message: "Err", error: error.message });
+  }
 });
 
 
-app.get("/getall",async(req,res)=>{
-    const webhooks= await Webhook.find().sort({receivedAt:-1});
-    res.status(200).json({data:webhooks});
-});
-
-const PORT =11000;
-server.listen(PORT, () => {
-  console.log(`webhook server running on port ${PORT}`);
-}); 
+app.listen(9000,(req,res)=>{
+    console.log("Webhook server is running on port 9000");
+})

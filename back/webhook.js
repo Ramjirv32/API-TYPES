@@ -26,7 +26,7 @@ app.post("/webhokkrecivedpath",async (req,res)=>{
 });
 app.get("/sending-payload-to-webhook", async (req, res) => {
   try {
-    const webhookUrl = "http://localhost:9000/webhokkrecivedpath";
+    const webhookUrl = "http://localhost:7000/webhokkrecivedpath";
     const data = {
       paymentId: "12345",
       status: "completed",

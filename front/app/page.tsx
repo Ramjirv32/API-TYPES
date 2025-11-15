@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import io from "socket.io-client";
 import SSE from "./com/SSE";
 import Websocket from "./com/Websocket";
+import Webhook from "./com/Webhook";
 import EDAVisualizer from "./com/EDA/page";
 import RestAPI from "./com/RestAPI";
 import GraphQL from "./com/GraphQL";
 import GRPC from "./com/GRPC";
 
-type TabType = "cricket" | "webhooks" | "eda" | "rest" | "graphql" | "grpc";
+type TabType = "cricket" | "websocket" | "webhook" | "eda" | "rest" | "graphql" | "grpc";
 
 interface WebhookItem {
   event: string;
@@ -74,14 +75,24 @@ export default function HomePage() {
             🏏 SSE
           </button>
           <button
-            onClick={() => setActiveTab("webhooks")}
+            onClick={() => setActiveTab("websocket")}
             className={`px-6 py-4 text-lg font-semibold transition-colors ${
-              activeTab === "webhooks"
+              activeTab === "websocket"
                 ? "border-b-2 border-blue-400 text-blue-400"
                 : "text-gray-400 hover:text-white"
             }`}
           >
             📡 WebSocket
+          </button>
+          <button
+            onClick={() => setActiveTab("webhook")}
+            className={`px-6 py-4 text-lg font-semibold transition-colors ${
+              activeTab === "webhook"
+                ? "border-b-2 border-purple-400 text-purple-400"
+                : "text-gray-400 hover:text-white"
+            }`}
+          >
+            🪝 Webhook
           </button>
         </div>
       </div>
@@ -93,7 +104,8 @@ export default function HomePage() {
         {activeTab === "graphql" && <GraphQL />}
         {activeTab === "grpc" && <GRPC />}
         {activeTab === "cricket" && <SSE />}
-        {activeTab === "webhooks" && <Websocket />}
+        {activeTab === "websocket" && <Websocket />}
+        {activeTab === "webhook" && <Webhook />}
       </div>
     </main>
   );

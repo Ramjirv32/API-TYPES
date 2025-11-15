@@ -1,0 +1,18 @@
+{
+  "name": "eda",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun run auth & bun run product & bun run order",
+    "auth": "cd auth-service && bun server.js",
+    "product": "cd product-service && bun server.js",
+    "order": "cd order-service && bun server.js"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

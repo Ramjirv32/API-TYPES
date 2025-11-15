@@ -62,7 +62,7 @@ const resolvers = {
   },
 };
 async function startServer() {
-  await mongoose.connect("mongodb://localhost:27017/API"); // ✅ Move here
+  await mongoose.connect("mongodb://localhost:27017/API"); 
 
   const server = new ApolloServer({
     typeDefs,

@@ -1,12 +1,15 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import cors from 'cors';
 
 const app = express();
-
+const port = 5000;
 
 app.use(express.json());
+app.use(cors({ origin: 'http://localhost:3000' }));
 
 await mongoose.connect('mongodb://localhost:27017/API');
+console.log("MongoDB connected");
 
 const scoreSchema = new mongoose.Schema({
     ABD: Number,
@@ -16,6 +19,9 @@ const scoreSchema = new mongoose.Schema({
 });
 
 const Score = mongoose.model('Score', scoreSchema);
+
+let clients = [];
+let latestScore = null;
 
 function livecricketscorestimualtor(){
     setInterval(async()=>{
@@ -30,15 +36,17 @@ function livecricketscorestimualtor(){
             partnership: partnership,
         });
 
-
         await newScore.save();
-        console.log('New score saved:', newScore);
+        latestScore = newScore;
+        console.log(`New score - ABD: ${abdScore}, Kohli: ${kohliScore}, Partnership: ${partnership}`);
+        
+        clients.forEach(client => {
+            client.write(`data: ${JSON.stringify({ fullDocument: newScore })}\n\n`);
+        });
     }, 5000); 
 }
 
 livecricketscorestimualtor();
-
-let clients = [];
 
 app.get('/scores', async(req, res) => {
     res.setHeader('Content-Type', 'text/event-stream');
@@ -47,29 +55,18 @@ app.get('/scores', async(req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
 
     clients.push(res);
-    console.log("Client connected:", clients.length);
+    console.log("Client connected, total:", clients.length);
 
-    const latestScore = await Score.findOne().sort({ lastUpdated: -1 });
     if (latestScore) {
         res.write(`data: ${JSON.stringify({ fullDocument: latestScore })}\n\n`);
     }
 
     req.on("close", () => {
         clients = clients.filter(c => c !== res);
-        console.log("Client disconnected:", clients.length);
+        console.log("Client disconnected, total:", clients.length);
     });
 });
 
-const change = Score.collection.watch();
-
-change.on("change", (v) => {
-  console.log(" DB Change detected:", v);
-
-  clients.forEach(c => {
-    c.write(`data: ${JSON.stringify(v)}\n\n`);
-  });
+app.listen(port, () => {
+    console.log(`SSE Server running on port ${port}`);
 });
-
-app.listen(9000,(req,res) =>{
-    console.log("Server is running on port 9000");
-} )

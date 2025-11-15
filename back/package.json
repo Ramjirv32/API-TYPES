@@ -3,6 +3,16 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "start": "bun run sse & bun run websocket & bun run webhook & bun run graphql & bun run rest & bun run grpc & bun run eda",
+    "sse": "bun SSE.JS",
+    "websocket": "bun websocket.js",
+    "webhook": "bun webhook.js",
+    "graphql": "bun graphql.js",
+    "rest": "bun Restapi.js",
+    "grpc": "bun grpc/gateway.js",
+    "eda": "cd EDA && bun start"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },

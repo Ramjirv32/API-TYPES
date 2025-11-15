@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Theory from "../../components/Theory";
 
 interface Step {
   service: string;
@@ -17,6 +18,36 @@ export default function EDAVisualizer() {
   const [productPrice, setProductPrice] = useState("");
   const [productId, setProductId] = useState("");
   const [steps, setSteps] = useState<Step[]>([]);
+
+  const theoryData = {
+    title: "Event-Driven Architecture (EDA)",
+    description: "Event-Driven Architecture is a design pattern where microservices communicate through events via a message broker. Services publish events when something happens, and other services subscribe to events they're interested in, enabling loose coupling and asynchronous processing.",
+    howItWorks: [
+      "Service performs action and publishes event to message queue",
+      "Message broker (RabbitMQ) receives and stores event",
+      "Subscribed services receive event notification",
+      "Each service processes event independently and asynchronously",
+      "Services can publish new events, creating event chains"
+    ],
+    useCases: [
+      "Order processing and fulfillment",
+      "Payment and notification systems",
+      "Inventory management",
+      "Microservices communication"
+    ],
+    advantages: [
+      "Loose coupling between services",
+      "Services can scale independently",
+      "Asynchronous processing improves resilience",
+      "Easy to add new services without changing existing ones"
+    ],
+    disadvantages: [
+      "Complex debugging and tracing",
+      "Event ordering can be challenging",
+      "Eventual consistency vs immediate consistency",
+      "Requires message broker infrastructure"
+    ]
+  };
 
   const updateStep = (service: string, status: Step["status"], message: string, data?: any) => {
     setSteps((prev) => {
@@ -151,157 +182,201 @@ export default function EDAVisualizer() {
 
   const getStepColor = (status: Step["status"]) => {
     switch (status) {
-      case "pending": return "bg-gray-700 border-gray-600";
-      case "active": return "bg-blue-900 border-blue-500 animate-pulse";
-      case "success": return "bg-green-900 border-green-500";
-      case "error": return "bg-red-900 border-red-500";
+      case "pending": return "bg-slate-800/50 border-slate-700";
+      case "active": return "bg-cyan-500/10 border-cyan-500 shadow-lg shadow-cyan-500/20 animate-pulse";
+      case "success": return "bg-emerald-500/10 border-emerald-500 shadow-lg shadow-emerald-500/20";
+      case "error": return "bg-rose-500/10 border-rose-500 shadow-lg shadow-rose-500/20";
     }
   };
 
   const getStepIcon = (status: Step["status"]) => {
     switch (status) {
       case "pending": return "⏳";
-      case "active": return "🔄";
+      case "active": return "⚡";
       case "success": return "✓";
       case "error": return "✗";
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-900 text-white p-8">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold mb-2 text-center bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-          Event-Driven Architecture Visualizer
-        </h1>
-        <p className="text-center text-gray-400 mb-8">Watch how microservices communicate via RabbitMQ</p>
+  const getStepTextColor = (status: Step["status"]) => {
+    switch (status) {
+      case "pending": return "text-slate-400";
+      case "active": return "text-cyan-400";
+      case "success": return "text-emerald-400";
+      case "error": return "text-rose-400";
+    }
+  };
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Controls */}
-          <div className="space-y-6">
-            {/* Step 1: Register/Login */}
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h2 className="text-2xl font-bold mb-4 text-blue-400">Step 1: Authentication</h2>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
+      <div className="max-w-[1600px] mx-auto p-6 lg:p-10">
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center text-2xl">
+              ⚡
+            </div>
+            <h1 className="text-5xl font-black bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 bg-clip-text text-transparent">
+              Event-Driven Architecture
+            </h1>
+          </div>
+          <p className="text-slate-400 text-lg">Microservices with RabbitMQ Message Queue</p>
+        </div>
+
+        <Theory {...theoryData} />
+
+        <div className="grid lg:grid-cols-2 gap-8 mb-8">
+          <div className="space-y-5">
+            <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 shadow-xl">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-8 h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center">
+                  <span className="text-cyan-400">🔐</span>
+                </div>
+                <h2 className="text-xl font-bold text-slate-100">Step 1: Authentication</h2>
+              </div>
               <div className="space-y-3">
                 <input
                   type="text"
                   placeholder="Username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-slate-800 rounded-xl border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all placeholder:text-slate-500"
                 />
                 <input
                   type="password"
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-slate-800 rounded-xl border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all placeholder:text-slate-500"
                 />
                 <input
                   type="email"
-                  placeholder="Email (for register)"
+                  placeholder="Email (for registration)"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:border-blue-500 outline-none"
+                  className="w-full px-4 py-3 bg-slate-800 rounded-xl border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all placeholder:text-slate-500"
                 />
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-3 pt-2">
                   <button
                     onClick={handleRegister}
-                    className="flex-1 bg-green-600 hover:bg-green-700 px-4 py-2 rounded font-semibold transition"
+                    className="px-4 py-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 rounded-xl font-semibold transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 hover:scale-105"
                   >
                     Register
                   </button>
                   <button
                     onClick={handleLogin}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded font-semibold transition"
+                    className="px-4 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 rounded-xl font-semibold transition-all shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 hover:scale-105"
                   >
                     Login
                   </button>
                 </div>
                 {token && (
-                  <div className="text-xs text-green-400 break-all">
-                    Token: {token.substring(0, 30)}...
+                  <div className="mt-3 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
+                    <div className="text-xs text-emerald-400 font-mono break-all">
+                      🔑 {token.substring(0, 40)}...
+                    </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Step 2: Create Product */}
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h2 className="text-2xl font-bold mb-4 text-purple-400">Step 2: Create Product</h2>
+            <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 shadow-xl">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                  <span className="text-purple-400">📦</span>
+                </div>
+                <h2 className="text-xl font-bold text-slate-100">Step 2: Create Product</h2>
+              </div>
               <div className="space-y-3">
                 <input
                   type="text"
                   placeholder="Product Name"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
-                  className="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:border-purple-500 outline-none"
+                  className="w-full px-4 py-3 bg-slate-800 rounded-xl border border-slate-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all placeholder:text-slate-500"
                 />
                 <input
                   type="number"
                   placeholder="Price"
                   value={productPrice}
                   onChange={(e) => setProductPrice(e.target.value)}
-                  className="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:border-purple-500 outline-none"
+                  className="w-full px-4 py-3 bg-slate-800 rounded-xl border border-slate-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all placeholder:text-slate-500"
                 />
                 <button
                   onClick={handleCreateProduct}
                   disabled={!token}
-                  className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-4 py-2 rounded font-semibold transition"
+                  className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 disabled:from-slate-700 disabled:to-slate-700 disabled:cursor-not-allowed rounded-xl font-semibold transition-all shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 hover:scale-105 disabled:scale-100 disabled:shadow-none"
                 >
                   Create Product
                 </button>
                 {productId && (
-                  <div className="text-xs text-purple-400 break-all">
-                    Product ID: {productId}
+                  <div className="mt-3 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl">
+                    <div className="text-xs text-purple-400 font-mono break-all">
+                      🆔 {productId}
+                    </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Step 3: Place Order */}
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h2 className="text-2xl font-bold mb-4 text-orange-400">Step 3: Place Order</h2>
+            <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 shadow-xl">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-8 h-8 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                  <span className="text-orange-400">🛒</span>
+                </div>
+                <h2 className="text-xl font-bold text-slate-100">Step 3: Place Order</h2>
+              </div>
               <button
                 onClick={handlePlaceOrder}
                 disabled={!token || !productId}
-                className="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-4 py-2 rounded font-semibold transition"
+                className="w-full px-4 py-3 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 disabled:from-slate-700 disabled:to-slate-700 disabled:cursor-not-allowed rounded-xl font-semibold transition-all shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-105 disabled:scale-100 disabled:shadow-none"
               >
-                Place Order (Triggers EDA Flow)
+                Trigger EDA Flow
               </button>
-              <p className="text-sm text-gray-400 mt-2">
-                This will send message through RabbitMQ to Order Service
+              <p className="text-xs text-slate-400 mt-3 text-center">
+                Sends message via RabbitMQ to Order Service
               </p>
             </div>
           </div>
 
-          {/* Flow Visualization */}
-          <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-            <h2 className="text-2xl font-bold mb-4 text-yellow-400">📊 Real-time Flow</h2>
+          <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 shadow-xl min-h-[600px]">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                <span className="text-blue-400">📊</span>
+              </div>
+              <h2 className="text-xl font-bold text-slate-100">Real-time Flow Monitor</h2>
+            </div>
             
             {steps.length === 0 ? (
-              <div className="text-center text-gray-500 py-20">
-                <div className="text-6xl mb-4">🎯</div>
-                <p>Start by registering or logging in to see the flow</p>
+              <div className="flex flex-col items-center justify-center h-[500px] text-slate-500">
+                <div className="w-24 h-24 bg-slate-800/50 rounded-2xl flex items-center justify-center mb-6">
+                  <span className="text-5xl">⌛</span>
+                </div>
+                <p className="text-lg font-medium">Waiting for action...</p>
+                <p className="text-sm text-slate-600 mt-2">Execute steps to visualize the flow</p>
               </div>
             ) : (
               <div className="space-y-4">
                 {steps.map((step, index) => (
                   <div
                     key={index}
-                    className={`p-4 rounded-lg border-2 transition-all ${getStepColor(step.status)}`}
+                    className={`p-4 rounded-xl border-2 transition-all ${getStepColor(step.status)}`}
                   >
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="text-2xl">{getStepIcon(step.status)}</span>
+                    <div className="flex items-start gap-4">
+                      <div className={`text-3xl ${getStepTextColor(step.status)}`}>
+                        {getStepIcon(step.status)}
+                      </div>
                       <div className="flex-1">
-                        <div className="font-bold text-lg">{step.service}</div>
-                        <div className="text-sm text-gray-300">{step.message}</div>
+                        <div className={`font-bold text-lg ${getStepTextColor(step.status)}`}>
+                          {step.service}
+                        </div>
+                        <div className="text-sm text-slate-300 mt-1">{step.message}</div>
+                        {step.data && (
+                          <pre className="text-xs bg-slate-950/50 p-3 rounded-lg mt-3 overflow-auto border border-slate-800 text-slate-400 font-mono">
+                            {JSON.stringify(step.data, null, 2)}
+                          </pre>
+                        )}
                       </div>
                     </div>
-                    {step.data && (
-                      <pre className="text-xs bg-gray-900 p-2 rounded mt-2 overflow-auto">
-                        {JSON.stringify(step.data, null, 2)}
-                      </pre>
-                    )}
                   </div>
                 ))}
               </div>
@@ -309,24 +384,44 @@ export default function EDAVisualizer() {
           </div>
         </div>
 
-        {/* Architecture Diagram */}
-        <div className="mt-8 bg-gray-800 p-6 rounded-lg border border-gray-700">
-          <h2 className="text-2xl font-bold mb-4 text-center text-cyan-400">🏗️ Architecture Flow</h2>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
-            <div className="text-center">
-              <div className="bg-blue-600 px-6 py-4 rounded-lg font-bold">Auth Service<br/>:9000</div>
+        <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-8 shadow-xl">
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <div className="w-8 h-8 bg-indigo-500/20 rounded-lg flex items-center justify-center">
+              <span className="text-indigo-400">🏗️</span>
             </div>
-            <div className="text-3xl">→</div>
-            <div className="text-center">
-              <div className="bg-purple-600 px-6 py-4 rounded-lg font-bold">Product Service<br/>:10000</div>
+            <h2 className="text-2xl font-bold text-slate-100">Architecture Flow</h2>
+          </div>
+          <div className="flex items-center justify-center gap-6 flex-wrap">
+            <div className="flex flex-col items-center">
+              <div className="w-40 h-24 bg-gradient-to-br from-cyan-600 to-blue-600 rounded-xl shadow-lg shadow-cyan-500/20 flex flex-col items-center justify-center">
+                <div className="text-2xl mb-1">🔐</div>
+                <div className="font-bold">Auth Service</div>
+                <div className="text-xs opacity-70">:9000</div>
+              </div>
             </div>
-            <div className="text-3xl">→</div>
-            <div className="text-center">
-              <div className="bg-orange-600 px-6 py-4 rounded-lg font-bold">RabbitMQ<br/>Queue</div>
+            <div className="text-3xl text-cyan-400">→</div>
+            <div className="flex flex-col items-center">
+              <div className="w-40 h-24 bg-gradient-to-br from-purple-600 to-violet-600 rounded-xl shadow-lg shadow-purple-500/20 flex flex-col items-center justify-center">
+                <div className="text-2xl mb-1">📦</div>
+                <div className="font-bold">Product Service</div>
+                <div className="text-xs opacity-70">:10000</div>
+              </div>
             </div>
-            <div className="text-3xl">→</div>
-            <div className="text-center">
-              <div className="bg-green-600 px-6 py-4 rounded-lg font-bold">Order Service<br/>:11000</div>
+            <div className="text-3xl text-purple-400">→</div>
+            <div className="flex flex-col items-center">
+              <div className="w-40 h-24 bg-gradient-to-br from-orange-600 to-red-600 rounded-xl shadow-lg shadow-orange-500/20 flex flex-col items-center justify-center">
+                <div className="text-2xl mb-1">⚡</div>
+                <div className="font-bold">RabbitMQ</div>
+                <div className="text-xs opacity-70">Message Queue</div>
+              </div>
+            </div>
+            <div className="text-3xl text-orange-400">→</div>
+            <div className="flex flex-col items-center">
+              <div className="w-40 h-24 bg-gradient-to-br from-emerald-600 to-green-600 rounded-xl shadow-lg shadow-emerald-500/20 flex flex-col items-center justify-center">
+                <div className="text-2xl mb-1">🛒</div>
+                <div className="font-bold">Order Service</div>
+                <div className="text-xs opacity-70">:11000</div>
+              </div>
             </div>
           </div>
         </div>

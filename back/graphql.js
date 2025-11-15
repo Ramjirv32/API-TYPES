@@ -2,13 +2,11 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import {gql, ApolloServer} from "apollo-server-express";
-// import Item from "./models/Item.js";
-const app= express();
 
+const app = express();
+const port = 8000;
 
-const port = 4000;
-// app.use(express.json());
-app.use(cors());
+app.use(cors({ origin: 'http://localhost:3000' }));
 // await mongoose.connect("mongodb://localhost:27017/API");
 
 
@@ -27,34 +25,51 @@ const typeDefs=gql`
         name:String
         description:String
         price:Float
-
     }
-  input CreateItemInput {
-    name: String
-    description: String
-    price: Float
-  }
 
-  type Mutation {
-    createItem(input: CreateItemInput!): Item
-  }
+    input CreateItemInput {
+        name: String
+        description: String
+        price: Float
+    }
+
+    input UpdateItemInput {
+        name: String
+        description: String
+        price: Float
+    }
 
     type Query{
         hello: String
+        items: [Item]
+        item(id: ID!): Item
     }
 
-
+    type Mutation {
+        createItem(input: CreateItemInput!): Item
+        updateItem(id: ID!, input: UpdateItemInput!): Item
+        deleteItem(id: ID!): String
+    }
 `;
 
 
 const resolvers = {
   Query: {
-    hello: () => "GraphQL Insert Ready",
+    hello: () => "GraphQL Ready",
+    items: async () => await Item.find(),
+    item: async (_, { id }) => await Item.findById(id),
   },
   Mutation: {
     createItem: async (_, { input }) => {
       const newItem = new Item(input);
       return await newItem.save();
+    },
+    updateItem: async (_, { id, input }) => {
+      return await Item.findByIdAndUpdate(id, input, { new: true });
+    },
+    deleteItem: async (_, { id }) => {
+      await Item.findByIdAndDelete(id);
+      return "Item deleted successfully";
     },
   },
   Item: {
@@ -77,7 +92,7 @@ async function startServer() {
   });
 
   app.listen(port, () => {
-    console.log(`🚀 Server running at http://localhost:${port}/graphql`);
+    console.log(`Server running at http://localhost:${port}/graphql`);
   });
 }
 

@@ -1,10 +1,12 @@
 import express from "express";
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
+import cors from "cors";
 
 const app = express();
-
+const port = 7000;
 
 app.use(express.json());
+app.use(cors({ origin: 'http://localhost:3000' }));
 
 
 await mongoose.connect("mongodb://localhost:27017/WebhookDemo");
@@ -56,7 +58,6 @@ app.get("/sending-payload-to-webhook", async (req, res) => {
   }
 });
 
-
-app.listen(9000,(req,res)=>{
-    console.log("Webhook server is running on port 9000");
-})
+app.listen(port, () => {
+    console.log(`Webhook server running on port ${port}`);
+});

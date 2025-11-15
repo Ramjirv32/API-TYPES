@@ -1,0 +1,10 @@
+{
+  "name": "api",
+  "private": true,
+  "workspaces": ["back", "front"],
+  "scripts": {
+    "start": "bun run start:back & bun run start:front",
+    "start:back": "cd back && bun start",
+    "start:front": "cd front && bun dev"
+  }
+}

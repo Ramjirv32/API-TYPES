@@ -9,50 +9,55 @@ import cors from "cors";
 dotenv.config();
 const app = express();
 const server = http.createServer(app);
+const port = 6001;
+
 app.use(express.json());
-app.use(cors({ origin: '*' }));
+app.use(cors({ origin: 'http://localhost:3000' }));
 
 await mongoose.connect("mongodb://localhost:27017/API");
+console.log("MongoDB connected");
 
 const webhookSchema = new mongoose.Schema({
-    event:String,
+    event: String,
     receivedAt: { type: Date, default: Date.now },
-
-})
+});
 
 const Webhook = mongoose.model("Webhook", webhookSchema);
+
 const sockectserver = new Server(server, {
-    cors: { origin: '*' }
-})
+    cors: { 
+        origin: 'http://localhost:3000',
+        methods: ["GET", "POST"]
+    }
+});
 
-sockectserver.on("connection",(socket)=>{
-    console.log("new client connected:", socket.id);
+sockectserver.on("connection", (socket) => {
+    console.log("Client connected:", socket.id);
 
-    socket.on("disconnect",()=>{
-        console.log("client disconnected:", socket.id);
+    socket.on("disconnect", () => {
+        console.log("Client disconnected:", socket.id);
     });
 });
 
-
-app.post("/web",async(req,res)=>{
-    const  newdata= new Webhook({
-        event:req.body.event,
+app.post("/web", async (req, res) => {
+    console.log("Webhook received:", req.body);
+    const newdata = new Webhook({
+        event: req.body.event,
     });
     await newdata.save();
 
-    sockectserver.emit("new_webhook",newdata);
+    sockectserver.emit("new_webhook", newdata);
+    console.log("Webhook saved and broadcasted");
 
-    res.status(200).json({message:"webhook received",data:newdata});
+    res.status(200).json({ message: "webhook received", data: newdata });
 });
 
-
-app.get("/getall",async(req,res)=>{
-    const webhooks= await Webhook.find().sort({receivedAt:-1});
-    res.status(200).json({data:webhooks});
+app.get("/getall", async (req, res) => {
+    console.log("Fetching all webhooks");
+    const webhooks = await Webhook.find().sort({ receivedAt: -1 });
+    res.status(200).json({ data: webhooks });
 });
 
-
-const PORT =11000;
-server.listen(PORT, () => {
-  console.log(`webhook server running on port ${PORT}`);
+server.listen(port, () => {
+    console.log(`WebSocket Server running on port ${port}`);
 }); 

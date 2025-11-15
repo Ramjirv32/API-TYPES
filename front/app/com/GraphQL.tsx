@@ -16,6 +16,8 @@ export default function GraphQLPage() {
   const [price, setPrice] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
   const [editData, setEditData] = useState({ name: "", description: "", price: "" });
+  const [lastQuery, setLastQuery] = useState("");
+  const [showQuery, setShowQuery] = useState(false);
 
   const theoryData = {
     title: "GraphQL",
@@ -59,6 +61,7 @@ export default function GraphQLPage() {
       }
     `;
 
+    setLastQuery(query);
     const res = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -91,6 +94,9 @@ export default function GraphQLPage() {
       }
     `;
 
+    setLastQuery(mutation);
+    setShowQuery(true);
+    
     await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -121,6 +127,9 @@ export default function GraphQLPage() {
       }
     `;
 
+    setLastQuery(mutation);
+    setShowQuery(true);
+
     await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -138,6 +147,9 @@ export default function GraphQLPage() {
         deleteItem(id: "${id}")
       }
     `;
+
+    setLastQuery(mutation);
+    setShowQuery(true);
 
     await fetch("http://localhost:8000/graphql", {
       method: "POST",
@@ -173,6 +185,26 @@ export default function GraphQLPage() {
         </div>
 
         <Theory {...theoryData} />
+
+        {showQuery && lastQuery && (
+          <div className="bg-slate-900/80 backdrop-blur-sm border border-pink-500/30 rounded-2xl p-6 shadow-xl mb-6">
+            <div className="flex justify-between items-center mb-3">
+              <h2 className="text-lg font-bold text-pink-400">📝 Last GraphQL Operation</h2>
+              <button
+                onClick={() => setShowQuery(false)}
+                className="text-slate-400 hover:text-white transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+            <pre className="bg-slate-950 rounded-xl p-4 overflow-x-auto text-sm text-green-400 border border-slate-700">
+              {lastQuery.trim()}
+            </pre>
+            <p className="text-xs text-slate-500 mt-2">
+              This is the actual GraphQL query/mutation sent to the server
+            </p>
+          </div>
+        )}
 
         <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 shadow-xl mb-6">
           <h2 className="text-xl font-bold text-pink-400 mb-4">Create New Item</h2>

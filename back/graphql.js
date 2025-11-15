@@ -78,6 +78,7 @@ const resolvers = {
 };
 async function startServer() {
   await mongoose.connect("mongodb://localhost:27017/API"); 
+  console.log("Connected to MongoDB");
 
   const server = new ApolloServer({
     typeDefs,
@@ -88,7 +89,6 @@ async function startServer() {
   server.applyMiddleware({
     app,
     path: "/graphql",
-    bodyParserConfig: false,
   });
 
   app.listen(port, () => {
